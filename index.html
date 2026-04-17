@@ -102,160 +102,54 @@
         }
 
         .hidden {
-            display: none;
+            display: none !important;
         }
     </style>
 </head>
 <body>
 
-    <div class="game-container" id="game-screen">
+    <div class="game-container" id="home-screen">
+        <h1>Emoji Game Guesser</h1>
+        <div class="emoji-display">🎮</div>
+        
+        <div class="input-group">
+            <input type="text" id="player-name" placeholder="Enter your name..." autocomplete="off">
+            <button id="start-btn">Start Game</button>
+        </div>
+
+        <div id="welcome-back" class="hidden" style="margin-top: 20px; color: #888;">
+            <p>Welcome back! Your High Score: <span id="high-score-display" style="color: var(--accent-color); font-weight: bold;">0</span></p>
+        </div>
+    </div>
+
+    <div class="game-container hidden" id="game-screen">
         <h1>Guess the Game</h1>
         <div class="emoji-display" id="emojis"></div>
         
         <div class="input-group">
             <input type="text" id="guess-input" placeholder="Type game name here..." autocomplete="off">
-            <button id="submit-btn" onclick="checkAnswer()">Submit Guess</button>
+            <button id="submit-btn">Submit Guess</button>
         </div>
 
         <div class="feedback" id="feedback-msg"></div>
+        
+        <button id="reveal-btn" class="hidden" style="background-color: #f39c12; margin-top: 10px; width: 100%;">Reveal Answer 👁️</button>
+
         <div id="score-display">Level: <span id="current-level">1</span> | Score: <span id="score">0</span></div>
     </div>
 
     <div class="game-container hidden" id="end-screen">
-        <h1>Game Over!</h1>
+        <h1>Game Over, <span id="display-player-name">Player</span>!</h1>
         <div class="emoji-display">🏆</div>
         <p>Final Score: <span id="final-score">0</span> out of <span id="total-levels">0</span></p>
-        <div class="input-group">
-            <button onclick="restartGame()">Play Again</button>
+        <p id="new-highscore-msg" class="hidden" style="color: var(--success); font-weight: bold;">🎉 New High Score! 🎉</p>
+        
+        <div class="input-group" style="margin-top: 20px;">
+            <button id="restart-btn">Play Again</button>
+            <button id="home-btn" style="background-color: #333;">Change Player</button>
         </div>
     </div>
 
-    <script>
-        // Game Data structure containing the emojis and accepted answers
-        const levels = [
-            // The Starter Pack
-            { emojis: "🍄 🐢 👨🏻‍🔧 🏰", answers: ["mario", "super mario", "super mario bros"] },
-            { emojis: "⛏️ 🟩 🐖 🧟‍♂️", answers: ["minecraft"] },
-            { emojis: "🔫 🪄 💣 ⏱️", answers: ["valorant"] },
-            { emojis: "🤠 🐎 🚂 🔫", answers: ["red dead redemption", "rdr2", "red dead redemption 2"] },
-            { emojis: "🚗 ⚽ 🏎️ 🥅", answers: ["rocket league"] },
-            
-            // FPS & Shooters
-            { emojis: "💣 🔫 👮 🕵️", answers: ["counter strike", "csgo", "cs2", "counter-strike"] },
-            { emojis: "🦍 🔫 🛡️ 👼", answers: ["overwatch", "overwatch 2", "ow"] },
-            { emojis: "🏆 🔫 🏃‍♂️ 🛡️", answers: ["apex legends", "apex"] },
-            { emojis: "👿 🔫 🔴 🤘", answers: ["doom", "doom eternal"] },
-            
-            // Big Franchises & Lore
-            { emojis: "🪄 🏰 🧙‍♂️ 🧹", answers: ["hogwarts legacy", "harry potter"] },
-            { emojis: "🕷️ 👨 🕸️ 🏙️", answers: ["spider-man", "spiderman", "marvels spider-man"] },
-            { emojis: "💍 🧝‍♂️ 🌋 👁️", answers: ["shadow of mordor", "lord of the rings", "lotr", "shadow of war"] },
-            { emojis: "🐉 🔮 🐒 💥", answers: ["dragon ball", "dragon ball z", "dbz", "dragon ball fighterz", "kakarot"] },
-            
-            // The Classics
-            { emojis: "🟡 👻 🍒 🏃‍♂️", answers: ["pac-man", "pacman"] },
-            { emojis: "🟦 🟧 🟪 🧱", answers: ["tetris"] },
-            { emojis: "🔴 ⚪ 🐭 ⚡", answers: ["pokemon", "pokémon"] },
-            { emojis: "🧝‍♂️ 🗡️ 🛡️ 👑", answers: ["zelda", "the legend of zelda", "breath of the wild", "tears of the kingdom"] },
-            
-            // Modern Hits & Indie
-            { emojis: "🧑‍🚀 🔪 🤫 🚀", answers: ["among us"] },
-            { emojis: "🦝 🏝️ 🏕️ 🍎", answers: ["animal crossing", "acnh"] },
-            { emojis: "🐻 🔦 🍕 😨", answers: ["fnaf", "five nights at freddys", "five nights at freddy's"] },
-            
-            // Story & Action
-            { emojis: "🚗 🔫 💰 🚁", answers: ["gta", "gta 5", "grand theft auto", "gta v"] },
-            { emojis: "🧟‍♂️ 👧 🧔 🎸", answers: ["the last of us", "tlou"] },
-            { emojis: "🐉 🗣️ 🏔️ ⚔️", answers: ["skyrim", "the elder scrolls v", "elder scrolls"] },
-            { emojis: "🔵 🟠 🔫 🍰", answers: ["portal", "portal 2"] },
-            { emojis: "🔥 ⚔️ 💀 🛡️", answers: ["dark souls", "elden ring", "demon souls"] }
-        ];
-
-        // State variables
-        let currentIndex = 0;
-        let currentScore = 0;
-
-        // DOM Elements
-        const emojiDisplay = document.getElementById("emojis");
-        const guessInput = document.getElementById("guess-input");
-        const feedbackMsg = document.getElementById("feedback-msg");
-        const scoreSpan = document.getElementById("score");
-        const levelSpan = document.getElementById("current-level");
-        const gameScreen = document.getElementById("game-screen");
-        const endScreen = document.getElementById("end-screen");
-
-        // Initialize the first level
-        function loadLevel() {
-            if (currentIndex >= levels.length) {
-                showEndScreen();
-                return;
-            }
-            
-            emojiDisplay.textContent = levels[currentIndex].emojis;
-            guessInput.value = "";
-            feedbackMsg.textContent = "";
-            feedbackMsg.className = "feedback";
-            levelSpan.textContent = currentIndex + 1;
-            guessInput.focus();
-        }
-
-        // Validate the user's guess
-        function checkAnswer() {
-            const userGuess = guessInput.value.trim().toLowerCase();
-            const correctAnswers = levels[currentIndex].answers;
-
-            if (userGuess === "") return;
-
-            // Check if user's input matches any of the accepted answers
-            if (correctAnswers.includes(userGuess)) {
-                feedbackMsg.textContent = "Correct! ✅";
-                feedbackMsg.className = "feedback correct";
-                currentScore++;
-                scoreSpan.textContent = currentScore;
-                
-                // Move to next level after a short delay
-                setTimeout(() => {
-                    currentIndex++;
-                    loadLevel();
-                }, 1000);
-            } else {
-                feedbackMsg.textContent = "Try again! ❌";
-                feedbackMsg.className = "feedback incorrect";
-                
-                // Add a small shake animation or clear input if desired
-                guessInput.value = "";
-                guessInput.focus();
-            }
-        }
-
-        // Handle "Enter" key press
-        guessInput.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                checkAnswer();
-            }
-        });
-
-        // Show the final score screen
-        function showEndScreen() {
-            gameScreen.classList.add("hidden");
-            endScreen.classList.remove("hidden");
-            document.getElementById("final-score").textContent = currentScore;
-            document.getElementById("total-levels").textContent = levels.length;
-        }
-
-        // Reset state and restart
-        function restartGame() {
-            currentIndex = 0;
-            currentScore = 0;
-            scoreSpan.textContent = currentScore;
-            endScreen.classList.add("hidden");
-            gameScreen.classList.remove("hidden");
-            loadLevel();
-        }
-
-        // Start the game on load
-        loadLevel();
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
