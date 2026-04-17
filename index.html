@@ -13,6 +13,8 @@
             --accent-hover: #7f39fb;
             --success: #00c853;
             --error: #d50000;
+            --warning: #f39c12;
+            --info: #3498db;
         }
 
         body {
@@ -70,6 +72,20 @@
             border-color: var(--accent-color);
         }
 
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+            border-color: var(--error) !important;
+        }
+
         button {
             padding: 12px;
             font-size: 1rem;
@@ -94,6 +110,25 @@
 
         .correct { color: var(--success); }
         .incorrect { color: var(--error); }
+
+        #hint-display {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #ccc;
+            font-style: italic;
+            background-color: #2a2a2a;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid var(--info);
+        }
+
+        /* NEW: Styling for the countdown timer */
+        #next-timer {
+            margin-top: 10px;
+            color: var(--info);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
 
         #score-display {
             margin-top: 20px;
@@ -133,7 +168,11 @@
 
         <div class="feedback" id="feedback-msg"></div>
         
-        <button id="reveal-btn" class="hidden" style="background-color: #f39c12; margin-top: 10px; width: 100%;">Reveal Answer 👁️</button>
+        <div id="next-timer" class="hidden">Next level in <span id="countdown-number">3</span>...</div>
+
+        <div id="hint-display" class="hidden"></div>
+        <button id="hint-btn" class="hidden" style="background-color: var(--info); margin-top: 10px; width: 100%;">Need a Hint? 💡</button>
+        <button id="reveal-btn" class="hidden" style="background-color: var(--warning); margin-top: 10px; width: 100%;">Reveal Answer 👁️</button>
 
         <div id="score-display">Level: <span id="current-level">1</span> | Score: <span id="score">0</span></div>
     </div>
