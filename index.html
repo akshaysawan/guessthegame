@@ -57,7 +57,7 @@
             gap: 15px;
         }
 
-        input[type="text"] {
+        input[type="text"], select {
             padding: 12px;
             font-size: 1rem;
             border: 2px solid #333;
@@ -68,7 +68,7 @@
             transition: border-color 0.2s;
         }
 
-        input[type="text"]:focus {
+        input[type="text"]:focus, select:focus {
             border-color: var(--accent-color);
         }
 
@@ -122,7 +122,6 @@
             border-left: 4px solid var(--info);
         }
 
-        /* NEW: Styling for the countdown timer */
         #next-timer {
             margin-top: 10px;
             color: var(--info);
@@ -149,16 +148,30 @@
         
         <div class="input-group">
             <input type="text" id="player-name" placeholder="Enter your name..." autocomplete="off">
+            
+            <select id="difficulty-select">
+                <option value="dynamic" style="font-weight: bold;">Dynamic 📈 (Adapts to you!)</option>
+                <option value="easy">Easy (Casual & Classics)</option>
+                <option value="medium" selected>Medium (Shooters & RPGs)</option>
+                <option value="hard">Hard (Lore, Indie & Niche)</option>
+            </select>
+
             <button id="start-btn">Start Game</button>
         </div>
 
         <div id="welcome-back" class="hidden" style="margin-top: 20px; color: #888;">
-            <p>Welcome back! Your High Score: <span id="high-score-display" style="color: var(--accent-color); font-weight: bold;">0</span></p>
+            <p>Welcome back! Best Scores:</p>
+            <p style="font-size: 0.85rem;">
+                <span style="color: #9b59b6; font-weight:bold;">Dyn: <span id="hs-dynamic">0</span></span> | 
+                Easy: <span id="hs-easy" style="color: var(--success);">0</span> | 
+                Med: <span id="hs-medium" style="color: var(--warning);">0</span> | 
+                Hard: <span id="hs-hard" style="color: var(--error);">0</span>
+            </p>
         </div>
     </div>
 
     <div class="game-container hidden" id="game-screen">
-        <h1>Guess the Game</h1>
+        <h1>Guess the Game (<span id="active-difficulty-display" style="text-transform: capitalize;"></span>)</h1>
         <div class="emoji-display" id="emojis"></div>
         
         <div class="input-group">
@@ -168,7 +181,7 @@
 
         <div class="feedback" id="feedback-msg"></div>
         
-        <div id="next-timer" class="hidden">Next level in <span id="countdown-number">3</span>...</div>
+        <div id="next-timer" class="hidden">Next game in <span id="countdown-number">3</span>...</div>
 
         <div id="hint-display" class="hidden"></div>
         <button id="hint-btn" class="hidden" style="background-color: var(--info); margin-top: 10px; width: 100%;">Need a Hint? 💡</button>
@@ -180,12 +193,14 @@
     <div class="game-container hidden" id="end-screen">
         <h1>Game Over, <span id="display-player-name">Player</span>!</h1>
         <div class="emoji-display">🏆</div>
+        <p>Mode: <span id="end-difficulty" style="text-transform: capitalize; font-weight: bold;"></span></p>
         <p>Final Score: <span id="final-score">0</span> out of <span id="total-levels">0</span></p>
-        <p id="new-highscore-msg" class="hidden" style="color: var(--success); font-weight: bold;">🎉 New High Score! 🎉</p>
+        <p id="new-highscore-msg" class="hidden" style="color: var(--success); font-weight: bold;">🎉 New High Score for this mode! 🎉</p>
         
         <div class="input-group" style="margin-top: 20px;">
+            <button id="share-btn" style="background-color: #27ae60;">Share Score 📋</button>
             <button id="restart-btn">Play Again</button>
-            <button id="home-btn" style="background-color: #333;">Change Player</button>
+            <button id="home-btn" style="background-color: #333;">Change Settings</button>
         </div>
     </div>
 
